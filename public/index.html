@@ -22,6 +22,7 @@
       <a href="#setup" data-i18n="nav.setup">Setup</a>
       <a href="#tester" data-i18n="nav.tester">Tester</a>
       <a href="#generator" data-i18n="nav.generator">Config generator</a>
+      <a href="#auth" data-i18n="nav.auth">Auth</a>
       <a href="https://github.com/Aniworld123/ai-api-bridge" target="_blank" rel="noopener">GitHub ↗</a>
     </nav>
     <div class="seg" role="group" aria-label="Language">
@@ -93,17 +94,17 @@
           <ol class="steps-mini">
             <li>
               <span data-i18n="claude.s1">Start the bridge with your Anthropic key:</span>
-              <div class="codebox"><pre id="sn-claude-1"><code>ANTHROPIC_API_KEY=*** npm start</code></pre><button class="copybtn" type="button" data-copy="sn-claude-1" data-i18n="copy">Copy</button></div>
+              <div class="codebox"><pre id="sn-claude-1"><code>ANTHROPIC_API_KEY=your-anthropic-key npm start</code></pre><button class="copybtn" type="button" data-copy="sn-claude-1" data-i18n="copy">Copy</button></div>
             </li>
             <li>
               <span data-i18n="claude.s2">Then run Claude Code against the bridge:</span>
               <div class="codebox"><pre id="sn-claude-2"><code>export ANTHROPIC_BASE_URL=http://localhost:3000
-export ANTHROPIC_AUTH_TOKEN=*** any value — the bridge holds the real key
+export ANTHROPIC_AUTH_TOKEN=bridge any value — the bridge holds the real key
 claude</code></pre><button class="copybtn" type="button" data-copy="sn-claude-2" data-i18n="copy">Copy</button></div>
             </li>
             <li>
               <span data-i18n="claude.s3">No bridge? Use Anthropic directly:</span>
-              <div class="codebox"><pre id="sn-claude-3"><code>export ANTHROPIC_API_KEY=***
+              <div class="codebox"><pre id="sn-claude-3"><code>export ANTHROPIC_API_KEY=your-anthropic-key
 claude</code></pre><button class="copybtn" type="button" data-copy="sn-claude-3" data-i18n="copy">Copy</button></div>
             </li>
           </ol>
@@ -171,12 +172,12 @@ wire_api = "chat"</code></pre><button class="copybtn" type="button" data-copy="s
             </li>
             <li>
               <span data-i18n="codex.s2">Export the key (only needed if the bridge has no <code>OPENAI_API_KEY</code>), then run:</span>
-              <div class="codebox"><pre id="sn-codex-2"><code>export BRIDGE_API_KEY="sk-..."
+              <div class="codebox"><pre id="sn-codex-2"><code>export BRIDGE_API_KEY="your-key"
 codex</code></pre><button class="copybtn" type="button" data-copy="sn-codex-2" data-i18n="copy">Copy</button></div>
             </li>
             <li>
               <span data-i18n="codex.s3">Or use Codex natively with OpenAI:</span>
-              <div class="codebox"><pre id="sn-codex-3"><code>export OPENAI_API_KEY="***"
+              <div class="codebox"><pre id="sn-codex-3"><code>export OPENAI_API_KEY="your-openai-key"
 codex</code></pre><button class="copybtn" type="button" data-copy="sn-codex-3" data-i18n="copy">Copy</button></div>
             </li>
           </ol>
@@ -205,6 +206,7 @@ npm start               # → http://localhost:3000</code></pre><button class="c
             <tr><td><code>ANTHROPIC_API_KEY</code></td><td data-i18n="env.anthropic">Serves Claude Code via /v1/messages</td></tr>
             <tr><td><code>OPENAI_API_KEY</code></td><td data-i18n="env.openai">Serves Codex via /v1/chat/completions</td></tr>
             <tr><td><code>GEMINI_API_KEY</code></td><td data-i18n="env.gemini">Serves Antigravity CLI (native + OpenAI-compat)</td></tr>
+            <tr><td><code>BRIDGE_TOKEN</code></td><td data-i18n="env.token">Requires clients to authenticate (see <a href="#auth">Auth</a>)</td></tr>
             <tr><td><code>PORT</code></td><td data-i18n="env.port">Bridge port (default 3000)</td></tr>
             <tr><td><code>OPENAI_BASE_URL</code></td><td data-i18n="env.oaiBase">Custom OpenAI-compatible endpoint</td></tr>
             <tr><td><code>GEMINI_BASE_URL</code></td><td data-i18n="env.gemBase">Custom Gemini endpoint</td></tr>
@@ -224,6 +226,38 @@ npm start               # → http://localhost:3000</code></pre><button class="c
           </tbody>
         </table>
         <p class="note" data-i18n="setup.keyRule">🔑 Key priority: server <code>.env</code> key wins; if none is set, the key sent by the client is passed through.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ AUTH ══════════ -->
+<section id="auth">
+  <div class="wrap">
+    <h2 data-i18n="auth.title">Authentication</h2>
+    <p class="sub center" data-i18n="auth.sub">Set BRIDGE_TOKEN in .env and the bridge only accepts requests that carry it.</p>
+    <div class="setup-grid">
+      <div>
+        <h3 data-i18n="auth.howTitle">How it works</h3>
+        <p class="prose" data-i18n="auth.how">The token can travel in any of these carriers: Authorization: Bearer, x-api-key, x-goog-api-key, ?key= or x-bridge-token. Real provider keys stay in the bridge's .env — or travel per-request via the x-provider-key header.</p>
+        <div class="codebox light"><pre id="sn-auth-1"><code># No token → 401 / Không có token → 401
+curl http://localhost:3000/v1/models
+
+# With token → 200 / Kèm token → 200
+curl -H "x-bridge-token: my-secret-token" \
+  http://localhost:3000/v1/models</code></pre><button class="copybtn" type="button" data-copy="sn-auth-1" data-i18n="copy">Copy</button></div>
+      </div>
+      <div>
+        <h3 data-i18n="auth.toolTitle">Which value goes where</h3>
+        <table class="tbl">
+          <thead><tr><th>Tool</th><th data-i18n="auth.envCol">Env value</th></tr></thead>
+          <tbody>
+            <tr><td>Claude Code</td><td><code>ANTHROPIC_AUTH_TOKEN=&lt;bridge token&gt;</code></td></tr>
+            <tr><td>Codex</td><td><code>BRIDGE_API_KEY=&lt;bridge token&gt;</code></td></tr>
+            <tr><td>Antigravity CLI</td><td><code>GEMINI_API_KEY=&lt;bridge token&gt;</code></td></tr>
+          </tbody>
+        </table>
+        <p class="note" data-i18n="auth.note">🔒 With BRIDGE_TOKEN set, put the real provider keys in the bridge's .env — or send them per-request via x-provider-key.</p>
       </div>
     </div>
   </div>
@@ -254,6 +288,11 @@ npm start               # → http://localhost:3000</code></pre><button class="c
         <div class="field" id="bridgeUrlField">
           <label for="tBridgeUrl" data-i18n="tester.bridgeUrl">Bridge URL</label>
           <input id="tBridgeUrl" type="text" placeholder="http://localhost:3000">
+        </div>
+        <div class="field">
+          <label for="tBridgeToken" data-i18n="tester.bridgeToken">Bridge token</label>
+          <input id="tBridgeToken" type="password" placeholder="BRIDGE_TOKEN (if set / nếu đã đặt)">
+          <small class="hint" data-i18n="tester.bridgeTokenHint">Sent as the x-bridge-token header (bridge mode only).</small>
         </div>
         <div class="field">
           <label for="tKey" data-i18n="tester.key">API key</label>
@@ -314,6 +353,10 @@ npm start               # → http://localhost:3000</code></pre><button class="c
         <div class="field">
           <label for="gCodexModel" data-i18n="gen.codexModel">Codex model</label>
           <input id="gCodexModel" type="text" value="gpt-5-codex">
+        </div>
+        <div class="field">
+          <label for="gToken" data-i18n="gen.token">Bridge token <span class="opt" data-i18n="gen.tokenOpt">(optional)</span></label>
+          <input id="gToken" type="text" placeholder="BRIDGE_TOKEN">
         </div>
       </div>
       <div class="gtabs" role="tablist">

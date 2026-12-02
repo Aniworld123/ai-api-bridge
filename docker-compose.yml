@@ -1,0 +1,12 @@
+# AI API Bridge
+# Requires a .env file first:  cp .env.example .env
+# Usage:  docker compose up -d --build   →  http://localhost:3000
+services:
+  bridge:
+    build: .
+    container_name: ai-api-bridge
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    restart: unless-stopped

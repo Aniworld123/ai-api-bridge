@@ -9,14 +9,21 @@
  *   POST /v1beta/models/*:generateContent          -> Gemini native (Antigravity CLI)
  *   GET  /v1/models | GET /health                  -> metadata
  *
- * Keys are read from .env / environment variables. If no server key is set,
- * keys sent by the client (Authorization / x-api-key / x-goog-api-key) are
- * passed through instead.
+ * ── Authentication ─────────────────────────────────────────────
+ * Set BRIDGE_TOKEN (env or .env) to require a token on every API request.
+ * Accepted carriers: Authorization: Bearer <token>, x-api-key, x-goog-api-key,
+ * ?key=<token>, or x-bridge-token. GET /health stays open.
+ *
+ * ── Provider keys ──────────────────────────────────────────────
+ * Priority: server .env key → per-request `x-provider-key` header →
+ * client credential (pass-through). When BRIDGE_TOKEN is set, a credential
+ * equal to the bridge token is NOT treated as a provider key.
  */
 const http = require('http');
 const fs = require('fs');
 const fsp = fs.promises;
 const path = require('path');
+const crypto = require('crypto');
 const { Readable } = require('stream');
 
 /* ---------- tiny .env loader (no dependencies) ---------- */
@@ -43,6 +50,7 @@ const ENV = {
   openaiBase: (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, ''),
   geminiKey: (process.env.GEMINI_API_KEY || '').trim(),
   geminiBase: (process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com').replace(/\/+$/, ''),
+  bridgeToken: (process.env.BRIDGE_TOKEN || '').trim(),
 };
 
 /** Example models shown by GET /v1/models — edit freely. */
@@ -76,7 +84,7 @@ function cors(res) {
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
   res.setHeader(
     'Access-Control-Allow-Headers',
-    'Content-Type,Authorization,x-api-key,anthropic-version,x-goog-api-key,anthropic-dangerous-direct-browser-access'
+    'Content-Type,Authorization,x-api-key,x-provider-key,x-bridge-token,anthropic-version,x-goog-api-key,anthropic-dangerous-direct-browser-access'
   );
 }
 
@@ -101,6 +109,47 @@ function bearer(req) {
   return m ? m[1].trim() : '';
 }
 
+/** Timing-safe string comparison. */
+function safeEqual(a, b) {
+  const ab = Buffer.from(String(a), 'utf8');
+  const bb = Buffer.from(String(b), 'utf8');
+  if (ab.length !== bb.length) return false;
+  return crypto.timingSafeEqual(ab, bb);
+}
+
+/** First client-supplied credential, from any standard carrier. */
+function extractCredential(req, url) {
+  const v =
+    bearer(req) ||
+    req.headers['x-api-key'] ||
+    req.headers['x-goog-api-key'] ||
+    req.headers['x-bridge-token'] ||
+    url.searchParams.get('key') ||
+    '';
+  return String(v).trim();
+}
+
+/**
+ * Resolve the provider key to use for an upstream call:
+ *   1. server key from .env
+ *   2. per-request `x-provider-key` header
+ *   3. client credential (pass-through) — unless it is just the bridge token
+ */
+function providerKey(req, url, serverKey) {
+  if (serverKey) return serverKey;
+  const pk = req.headers['x-provider-key'];
+  if (pk && String(pk).trim()) return String(pk).trim();
+  const cred = extractCredential(req, url);
+  if (cred && (!ENV.bridgeToken || !safeEqual(cred, ENV.bridgeToken))) return cred;
+  return '';
+}
+
+/** True when the request may use the API (BRIDGE_TOKEN unset, or matches). */
+function authorized(req, url) {
+  if (!ENV.bridgeToken) return true;
+  return safeEqual(extractCredential(req, url), ENV.bridgeToken);
+}
+
 async function pipeUpstream(res, upstream) {
   const headers = { 'Content-Type': upstream.headers.get('content-type') || 'application/json' };
   const cc = upstream.headers.get('cache-control');
@@ -116,16 +165,29 @@ async function pipeUpstream(res, upstream) {
 async function handleApi(req, res, url) {
   const p = url.pathname;
 
-  /* health */
+  /* health — always open (used by Docker HEALTHCHECK) */
   if (p === '/health' && req.method === 'GET') {
     return sendJSON(res, 200, {
       ok: true,
       name: 'ai-api-bridge',
       time: new Date().toISOString(),
+      auth: Boolean(ENV.bridgeToken),
       providers: {
         anthropic: Boolean(ENV.anthropicKey),
         openai: Boolean(ENV.openaiKey),
         gemini: Boolean(ENV.geminiKey),
+      },
+    });
+  }
+
+  /* everything below requires the bridge token when BRIDGE_TOKEN is set */
+  if (!authorized(req, url)) {
+    return sendJSON(res, 401, {
+      error: {
+        type: 'authentication_error',
+        code: 'invalid_api_key',
+        message:
+          'Missing or invalid bridge token. Send it via Authorization: Bearer <token>, x-api-key, x-goog-api-key, ?key= or x-bridge-token. / Thiếu hoặc sai bridge token.',
       },
     });
   }
@@ -147,13 +209,14 @@ async function handleApi(req, res, url) {
 
   /* Anthropic Messages API -> Claude Code */
   if (p === '/v1/messages' && req.method === 'POST') {
-    const key = ENV.anthropicKey || req.headers['x-api-key'] || bearer(req);
+    const key = providerKey(req, url, ENV.anthropicKey);
     if (!key) {
       return sendJSON(res, 400, {
         type: 'error',
         error: {
           type: 'invalid_request_error',
-          message: 'No Anthropic API key. Set ANTHROPIC_API_KEY on the bridge (in .env) or send an x-api-key header.',
+          message:
+            'No Anthropic API key. Set ANTHROPIC_API_KEY on the bridge (in .env), send an x-provider-key header, or pass a key via x-api-key / Authorization.',
         },
       });
     }
@@ -175,25 +238,26 @@ async function handleApi(req, res, url) {
     const bodyRaw = (await readBody(req)).toString('utf8');
     let model = '';
     try { model = String((JSON.parse(bodyRaw) || {}).model || ''); } catch { /* ignore */ }
-    const reqKey = bearer(req);
     const isGemini = model.toLowerCase().startsWith('gemini');
+    const hasClientCred = Boolean(extractCredential(req, url));
 
     let target, key;
     if (ENV.openaiKey) {
       target = ENV.openaiBase + '/chat/completions';
       key = ENV.openaiKey;
-    } else if (ENV.geminiKey && (isGemini || !reqKey)) {
+    } else if (ENV.geminiKey && (isGemini || !hasClientCred)) {
       target = ENV.geminiBase + '/v1beta/openai/chat/completions';
       key = ENV.geminiKey;
     } else {
       target = ENV.openaiBase + '/chat/completions';
-      key = reqKey;
+      key = providerKey(req, url, '');
     }
     if (!key) {
       return sendJSON(res, 400, {
         error: {
           type: 'invalid_request_error',
-          message: 'No API key. Set OPENAI_API_KEY and/or GEMINI_API_KEY on the bridge, or send Authorization: Bearer <key>.',
+          message:
+            'No API key. Set OPENAI_API_KEY and/or GEMINI_API_KEY on the bridge (in .env), send x-provider-key, or use Authorization: Bearer <key>.',
         },
       });
     }
@@ -208,10 +272,13 @@ async function handleApi(req, res, url) {
   /* Gemini native API -> Antigravity CLI (GOOGLE_GEMINI_BASE_URL) */
   const g = p.match(/^\/v1beta\/models\/([^:/]+):(generateContent|streamGenerateContent)$/);
   if (g && req.method === 'POST') {
-    const key = req.headers['x-goog-api-key'] || url.searchParams.get('key') || ENV.geminiKey;
+    const key = providerKey(req, url, ENV.geminiKey);
     if (!key) {
       return sendJSON(res, 400, {
-        error: { message: 'No Gemini API key. Send x-goog-api-key (or ?key=) or set GEMINI_API_KEY on the bridge.' },
+        error: {
+          message:
+            'No Gemini API key. Set GEMINI_API_KEY on the bridge, send x-provider-key, or pass a key via x-goog-api-key / ?key=.',
+        },
       });
     }
     const body = await readBody(req);
@@ -263,7 +330,7 @@ server.listen(PORT, HOST, () => {
   const flag = (b) => (b ? '\u2713' : '\u2717');
   console.log('');
   console.log(`  🌉  AI API Bridge  ->  http://localhost:${PORT}`);
-  console.log(`      anthropic ${flag(!!ENV.anthropicKey)}   openai ${flag(!!ENV.openaiKey)}   gemini ${flag(!!ENV.geminiKey)}`);
-  console.log('      (✗ = no key in .env — client keys will be passed through)');
+  console.log(`      anthropic ${flag(!!ENV.anthropicKey)}   openai ${flag(!!ENV.openaiKey)}   gemini ${flag(!!ENV.geminiKey)}   auth ${flag(!!ENV.bridgeToken)}`);
+  console.log('      (✗ = no key/token set — client credentials are passed through)');
   console.log('');
 });

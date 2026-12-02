@@ -151,6 +151,7 @@ code {
   display: flex; align-items: center; justify-content: center;
 }
 .note { padding: 10px 18px 18px; font-size: .82rem; color: var(--muted); }
+.prose { color: var(--muted); font-size: .92rem; margin: 10px 0 14px; }
 
 /* code boxes */
 .codebox { position: relative; margin-top: 8px; }
@@ -226,7 +227,7 @@ summary { cursor: pointer; font-size: .82rem; color: var(--orange-700); font-wei
 
 /* ─── generator ─── */
 .gen-card { max-width: 760px; margin: 30px auto 0; }
-.gen-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.gen-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
 .gtabs { display: flex; gap: 8px; margin: 18px 0 12px; flex-wrap: wrap; }
 .gtab {
   border: 1.5px solid var(--line); background: var(--white); color: var(--muted);

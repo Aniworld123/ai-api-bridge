@@ -90,6 +90,19 @@ const I18N = {
     't.errOpenaiDirect': 'OpenAI does not allow direct browser calls (CORS). Switch to "Via bridge" mode.',
     't.errNetwork': 'Network error — is the bridge running? Details:',
     't.tokens': 'tokens',
+    'nav.auth': 'Auth',
+    'auth.title': 'Authentication',
+    'auth.sub': 'Set BRIDGE_TOKEN in .env and the bridge only accepts requests that carry it.',
+    'auth.howTitle': 'How it works',
+    'auth.how': 'The token can travel in any of these carriers: Authorization: Bearer, x-api-key, x-goog-api-key, ?key= or x-bridge-token. Real provider keys stay in the bridge\u2019s .env — or travel per-request via the x-provider-key header.',
+    'auth.toolTitle': 'Which value goes where',
+    'auth.envCol': 'Env value',
+    'auth.note': '🔒 With BRIDGE_TOKEN set, put the real provider keys in the bridge\u2019s .env — or send them per-request via x-provider-key.',
+    'env.token': 'Requires clients to authenticate (see Auth)',
+    'tester.bridgeToken': 'Bridge token',
+    'tester.bridgeTokenHint': 'Sent as the x-bridge-token header (bridge mode only).',
+    'gen.token': 'Bridge token',
+    'gen.tokenOpt': '(optional)',
   },
   vi: {
     'nav.providers': 'Công cụ',
@@ -176,6 +189,19 @@ const I18N = {
     't.errOpenaiDirect': 'OpenAI không cho gọi trực tiếp từ trình duyệt (CORS). Hãy chuyển sang chế độ "Qua bridge".',
     't.errNetwork': 'Lỗi mạng — bridge đã chạy chưa? Chi tiết:',
     't.tokens': 'token',
+    'nav.auth': 'Xác thực',
+    'auth.title': 'Xác thực (Authentication)',
+    'auth.sub': 'Đặt BRIDGE_TOKEN trong .env và bridge chỉ nhận các request mang theo token này.',
+    'auth.howTitle': 'Hoạt động thế nào',
+    'auth.how': 'Token có thể đi qua bất kỳ đâu: Authorization: Bearer, x-api-key, x-goog-api-key, ?key= hoặc x-bridge-token. Key provider thật nằm trong .env của bridge — hoặc gửi theo từng request qua header x-provider-key.',
+    'auth.toolTitle': 'Điền giá trị nào vào đâu',
+    'auth.envCol': 'Giá trị env',
+    'auth.note': '🔒 Khi đã đặt BRIDGE_TOKEN, hãy để key provider thật trong .env của bridge — hoặc gửi theo từng request qua x-provider-key.',
+    'env.token': 'Yêu cầu client xác thực (xem mục Auth)',
+    'tester.bridgeToken': 'Bridge token',
+    'tester.bridgeTokenHint': 'Gửi qua header x-bridge-token (chỉ ở chế độ qua bridge).',
+    'gen.token': 'Bridge token',
+    'gen.tokenOpt': '(tuỳ chọn)',
   },
 };
 
@@ -267,6 +293,7 @@ $('#testerForm').addEventListener('submit', async (e) => {
   const provider = tProvider.value;
   const mode = ($('input[name="tMode"]:checked') || {}).value || 'bridge';
   const key = $('#tKey').value.trim();
+  const bridgeToken = $('#tBridgeToken').value.trim();
   const model = tModel.value.trim() || DEFAULT_MODEL[provider];
   const system = $('#tSystem').value.trim();
   const prompt = $('#tPrompt').value.trim();
@@ -321,6 +348,8 @@ $('#testerForm').addEventListener('submit', async (e) => {
       }
     }
 
+    if (mode === 'bridge' && bridgeToken) headers['x-bridge-token'] = bridgeToken;
+
     const t0 = performance.now();
     const r = await fetch(url, { method: 'POST', headers, body: JSON.stringify(payload) });
     const ms = Math.round(performance.now() - t0);
@@ -361,40 +390,49 @@ $('#testerForm').addEventListener('submit', async (e) => {
 function genTexts() {
   const base = ($('#gBase').value.trim() || 'http://localhost:3000').replace(/\/+$/, '');
   const codexModel = $('#gCodexModel').value.trim() || 'gpt-5-codex';
+  const tokenEl = $('#gToken');
+  const token = tokenEl ? tokenEl.value.trim() : '';
+
+  const authLine = token
+    ? `BRIDGE_TOKEN=${token}`
+    : '# BRIDGE_TOKEN=\n# (optional — set it to lock the bridge / đặt để khoá bridge)';
 
   const env = `# ─── AI API Bridge — .env ───
-# Điền key bạn có vào đây / Fill in the keys you have:
+# Fill in the keys you have / Điền key bạn có vào đây:
 ANTHROPIC_API_KEY=
 OPENAI_API_KEY=
 GEMINI_API_KEY=
 
-# Tuỳ chọn / Optional:
+# ─── Authentication / Xác thực ───
+${authLine}
+
+# Optional / Tuỳ chọn:
 # PORT=3000
 # OPENAI_BASE_URL=https://api.openai.com/v1
 # GEMINI_BASE_URL=https://generativelanguage.googleapis.com`;
 
   const claude = `# ─── Claude Code → AI Bridge ───
-# 1) Chạy bridge với key Anthropic / Start the bridge with your Anthropic key:
-ANTHROPIC_API_KEY=*** npm start
+# 1) Start the bridge (keys live in its .env) / Khởi động bridge (key nằm trong .env):
+npm start
 
-# 2) Trỏ Claude Code vào bridge / Point Claude Code at the bridge:
+# 2) Point Claude Code at the bridge / Trỏ Claude Code vào bridge:
 export ANTHROPIC_BASE_URL=${base}
-export ANTHROPIC_AUTH_TOKEN=***
+export ANTHROPIC_AUTH_TOKEN=${token || 'bridge'}${token ? '\n# ^ BRIDGE_TOKEN is set — the bridge authenticates you with this token\n# ^ đã đặt BRIDGE_TOKEN — bridge xác thực bạn bằng token này' : ''}
 claude`;
 
   const ag = `# ─── Google Antigravity CLI → AI Bridge ───
-# 1) Trong file cấu hình CLI, đặt provider / Set the CLI model provider:
+# 1) Set the CLI model provider / Đặt provider cho CLI:
 {
   "modelProvider": "gemini"
 }
 
-# 2) Export key (lấy tại / Get a key at https://aistudio.google.com/apikey):
-export GEMINI_API_KEY="your-g…-key"
+# 2) Get a key at https://aistudio.google.com/apikey
+export GEMINI_API_KEY="${token || 'your-gemini-key'}"${token ? '\n# ^ BRIDGE_TOKEN is set — put the REAL Gemini key in the bridge .env\n# ^ đã đặt BRIDGE_TOKEN — key Gemini THẬT để trong .env của bridge' : ''}
 
-# 3) Tuỳ chọn — đi qua bridge / Optional — route through the bridge:
+# 3) Optional — route through the bridge / Tuỳ chọn — đi qua bridge:
 export GOOGLE_GEMINI_BASE_URL="${base}"
 
-# 4) Chạy / Run:
+# 4) Run / Chạy:
 agy`;
 
   const codex = `# ─── OpenAI Codex → AI Bridge ───
@@ -408,11 +446,10 @@ base_url = "${base}/v1"
 env_key = "BRIDGE_API_KEY"
 wire_api = "chat"
 
-# Export key nếu bridge chưa có OPENAI_API_KEY /
-# Export the key if the bridge has no OPENAI_API_KEY:
-export BRIDGE_API_KEY="***"
+# Key for the bridge / Key cho bridge${token ? ' (= BRIDGE_TOKEN — the real OpenAI key stays in the bridge .env / key OpenAI thật nằm trong .env bridge)' : ' (only if the bridge has no OPENAI_API_KEY / chỉ cần nếu bridge chưa có OPENAI_API_KEY)'}:
+export BRIDGE_API_KEY="${token || 'your-key'}"
 
-# Chạy / Run: codex`;
+# Run / Chạy: codex`;
 
   return { genEnv: env, genClaude: claude, genAg: ag, genCodex: codex };
 }
@@ -431,6 +468,8 @@ $$('.gtab').forEach((tab) => {
 
 $('#gBase').addEventListener('input', renderGen);
 $('#gCodexModel').addEventListener('input', renderGen);
+const gTokenEl = $('#gToken');
+if (gTokenEl) gTokenEl.addEventListener('input', renderGen);
 
 /* copy the currently visible generated pane */
 $('.copybtn[data-copy-active]').addEventListener('click', async function () {
