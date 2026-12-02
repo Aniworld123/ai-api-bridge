@@ -6,6 +6,11 @@ dist/
 .env
 *.key
 
+# runtime artifacts
+.bridge.pid
+.env.tmp
+*.tmp
+
 # logs & os
 *.log
 .DS_Store

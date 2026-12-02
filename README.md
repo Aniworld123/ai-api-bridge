@@ -40,6 +40,35 @@ npm start               # → http://localhost:3000
 
 No `npm install` required — there are no dependencies. *(Không cần `npm install` — dự án không có phụ thuộc nào.)*
 
+### ⚡ One-command setup · Cài đặt một lệnh
+
+```bash
+./setup.sh                        # interactive, bilingual / tương tác, song ngữ
+./setup.sh --yes --port 3000 \    # non-interactive / không tương tác
+  --anthropic-key your-anthropic-key \
+  --openai-key your-openai-key \
+  --gemini-key your-gemini-key
+```
+
+The script is **re-runnable (idempotent)** and will:
+
+- Create/update `.env` and generate a random `BRIDGE_TOKEN` (`--no-auth` to skip)
+- Write env exports to `~/.bashrc` / `~/.zshrc` (managed block, safe to re-run)
+- Configure `~/.codex/config.toml` (provider + `ai-bridge` profile)
+- Remind you about the Antigravity CLI setting (`{ "modelProvider": "gemini" }`)
+- Start the bridge (Node, or `--docker` for Docker Compose) and wait for `/health`
+
+Script **chạy lại được nhiều lần (idempotent)**, sẽ:
+
+- Tạo/cập nhật `.env` + sinh `BRIDGE_TOKEN` ngẫu nhiên (`--no-auth` để bỏ qua)
+- Ghi biến môi trường vào `~/.bashrc` / `~/.zshrc` (khối tự quản, chạy lại an toàn)
+- Cấu hình `~/.codex/config.toml` (provider + profile `ai-bridge`)
+- Nhắc cấu hình Antigravity CLI (`{ "modelProvider": "gemini" }`)
+- Khởi động bridge (Node, hoặc `--docker` để dùng Docker Compose) và chờ `/health`
+
+> Windows: run the script inside WSL or Git Bash. / Windows: chạy script trong WSL hoặc Git Bash.
+> See all options / Xem đủ tùy chọn: `./setup.sh --help`
+
 ### 🐳 Docker
 
 ```bash

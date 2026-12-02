@@ -27,6 +27,7 @@ jobs:
           node --check server.js
           node --check public/app.js
           node --check test/smoke.js
+          bash -n setup.sh
 
       - name: Run smoke tests
         run: node test/smoke.js
