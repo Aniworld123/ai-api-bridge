@@ -1,0 +1,12 @@
+# dependencies / build
+node_modules/
+dist/
+
+# secrets — never commit real keys
+.env
+*.key
+
+# logs & os
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI API Bridge — Claude Code · Antigravity · Codex</title>
+  <meta name="description" content="Zero-dependency AI API bridge connecting Claude Code, Google Antigravity and OpenAI Codex. Bilingual EN/VI. / Cầu nối API AI không phụ thuộc, kết nối Claude Code, Antigravity và Codex. Song ngữ Anh–Việt.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%8C%89%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ══════════ NAV ══════════ -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top">
+      <span class="brand-ico">🌉</span>
+      <span>AI API <b>Bridge</b></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#providers" data-i18n="nav.providers">Providers</a>
+      <a href="#setup" data-i18n="nav.setup">Setup</a>
+      <a href="#tester" data-i18n="nav.tester">Tester</a>
+      <a href="#generator" data-i18n="nav.generator">Config generator</a>
+      <a href="https://github.com/Aniworld123/ai-api-bridge" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+    <div class="seg" role="group" aria-label="Language">
+      <button type="button" data-lang="en" class="on">EN</button>
+      <button type="button" data-lang="vi">TIẾNG VIỆT</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ══════════ HERO ══════════ -->
+<section class="hero">
+  <div class="wrap">
+    <span class="badge" data-i18n="hero.badge">Works with Claude Code · Antigravity · Codex</span>
+    <h1 data-i18n-html="hero.title">One bridge for <span class="grad">every AI coding tool</span>.</h1>
+    <p class="sub" data-i18n="hero.sub">Run a tiny local gateway that speaks Anthropic, OpenAI and Gemini — then point Claude Code, Antigravity and Codex at it. Zero dependencies, no build step.</p>
+    <div class="cta-row">
+      <a class="btn" href="#setup" data-i18n="hero.cta1">Quick start</a>
+      <a class="btn ghost" href="#tester" data-i18n="hero.cta2">Try the tester</a>
+    </div>
+    <p class="hero-note" data-i18n="hero.note">Your keys stay on your machine — the bridge runs 100% locally.</p>
+  </div>
+</section>
+
+<!-- ══════════ 3 STEPS ══════════ -->
+<section class="steps-sec">
+  <div class="wrap">
+    <h2 data-i18n="steps.title">Up and running in 3 steps</h2>
+    <div class="steps-grid">
+      <div class="step">
+        <span class="step-n">1</span>
+        <h3 data-i18n="s1.t">Add your keys</h3>
+        <p data-i18n="s1.d">Copy <code>.env.example</code> to <code>.env</code> and paste the API keys you have (any subset works).</p>
+      </div>
+      <div class="step">
+        <span class="step-n">2</span>
+        <h3 data-i18n="s2.t">Start the bridge</h3>
+        <p data-i18n="s2.d"><code>npm start</code> → gateway live at <code>http://localhost:3000</code>.</p>
+      </div>
+      <div class="step">
+        <span class="step-n">3</span>
+        <h3 data-i18n="s3.t">Point your tools</h3>
+        <p data-i18n="s3.d">Set one env var (or a config file) per tool — copy-paste snippets are below.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ PROVIDERS ══════════ -->
+<section id="providers" class="alt">
+  <div class="wrap">
+    <h2 data-i18n="prov.title">Connect your tool</h2>
+    <p class="sub center" data-i18n="prov.sub">Click a card to reveal copy-paste setup steps.</p>
+
+    <div class="pcards">
+
+      <!-- Claude Code -->
+      <article class="pcard open">
+        <button class="pcard-head" type="button" aria-expanded="true">
+          <span class="picon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>
+          </span>
+          <span class="ptitles"><strong>Claude Code</strong><small>Anthropic Messages API</small></span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="pcard-body"><div>
+          <p class="pdesc" data-i18n="claude.desc">Anthropic's terminal coding agent. Point <code>ANTHROPIC_BASE_URL</code> at the bridge and every request flows through your own keys.</p>
+          <ol class="steps-mini">
+            <li>
+              <span data-i18n="claude.s1">Start the bridge with your Anthropic key:</span>
+              <div class="codebox"><pre id="sn-claude-1"><code>ANTHROPIC_API_KEY=*** npm start</code></pre><button class="copybtn" type="button" data-copy="sn-claude-1" data-i18n="copy">Copy</button></div>
+            </li>
+            <li>
+              <span data-i18n="claude.s2">Then run Claude Code against the bridge:</span>
+              <div class="codebox"><pre id="sn-claude-2"><code>export ANTHROPIC_BASE_URL=http://localhost:3000
+export ANTHROPIC_AUTH_TOKEN=*** any value — the bridge holds the real key
+claude</code></pre><button class="copybtn" type="button" data-copy="sn-claude-2" data-i18n="copy">Copy</button></div>
+            </li>
+            <li>
+              <span data-i18n="claude.s3">No bridge? Use Anthropic directly:</span>
+              <div class="codebox"><pre id="sn-claude-3"><code>export ANTHROPIC_API_KEY=***
+claude</code></pre><button class="copybtn" type="button" data-copy="sn-claude-3" data-i18n="copy">Copy</button></div>
+            </li>
+          </ol>
+          <p class="note" data-i18n="claude.note">💡 Works on macOS, Linux and Windows (PowerShell: <code>$env:ANTHROPIC_BASE_URL="http://localhost:3000"</code>).</p>
+        </div></div>
+      </article>
+
+      <!-- Antigravity -->
+      <article class="pcard">
+        <button class="pcard-head" type="button" aria-expanded="false">
+          <span class="picon">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+          </span>
+          <span class="ptitles"><strong>Google Antigravity</strong><small>Gemini API · CLI (<code>agy</code>)</small></span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="pcard-body"><div>
+          <p class="pdesc" data-i18n="ag.desc">The Antigravity CLI can authenticate with a Gemini API key and a custom Gemini-compatible endpoint — ideal for routing through this bridge.</p>
+          <ol class="steps-mini">
+            <li>
+              <span data-i18n="ag.s1">Set the CLI model provider to Gemini:</span>
+              <div class="codebox"><pre id="sn-ag-1"><code>{
+  "modelProvider": "gemini"
+}</code></pre><button class="copybtn" type="button" data-copy="sn-ag-1" data-i18n="copy">Copy</button></div>
+            </li>
+            <li>
+              <span data-i18n="ag.s2">Export your key, optionally route via the bridge, then run:</span>
+              <div class="codebox"><pre id="sn-ag-2"><code>export GEMINI_API_KEY="your-g…-key"
+# optional — route through the bridge:
+export GOOGLE_GEMINI_BASE_URL="http://localhost:3000"
+agy</code></pre><button class="copybtn" type="button" data-copy="sn-ag-2" data-i18n="copy">Copy</button></div>
+            </li>
+            <li>
+              <span data-i18n="ag.s3">Get a free Gemini API key in Google AI Studio:</span>
+              <div class="codebox"><pre id="sn-ag-3"><code>https://aistudio.google.com/apikey</code></pre><button class="copybtn" type="button" data-copy="sn-ag-3" data-i18n="copy">Copy</button></div>
+            </li>
+          </ol>
+          <p class="note" data-i18n="ag.note">⚠️ The Antigravity <b>IDE</b> does not support bring-your-own-key yet (as of late 2025) — this applies to the <b>CLI</b> and SDK.</p>
+        </div></div>
+      </article>
+
+      <!-- Codex -->
+      <article class="pcard">
+        <button class="pcard-head" type="button" aria-expanded="false">
+          <span class="picon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+          </span>
+          <span class="ptitles"><strong>OpenAI Codex</strong><small>OpenAI-compatible API</small></span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="pcard-body"><div>
+          <p class="pdesc" data-i18n="codex.desc">Codex CLI reads <code>~/.codex/config.toml</code>. Register the bridge as a custom provider and it will speak Chat Completions through it.</p>
+          <ol class="steps-mini">
+            <li>
+              <span data-i18n="codex.s1">Add a provider to <code>~/.codex/config.toml</code>:</span>
+              <div class="codebox"><pre id="sn-codex-1"><code># ~/.codex/config.toml
+model = "gpt-5-codex"
+model_provider = "ai-bridge"
+
+[model_providers.ai-bridge]
+name = "AI Bridge"
+base_url = "http://localhost:3000/v1"
+env_key = "BRIDGE_API_KEY"
+wire_api = "chat"</code></pre><button class="copybtn" type="button" data-copy="sn-codex-1" data-i18n="copy">Copy</button></div>
+            </li>
+            <li>
+              <span data-i18n="codex.s2">Export the key (only needed if the bridge has no <code>OPENAI_API_KEY</code>), then run:</span>
+              <div class="codebox"><pre id="sn-codex-2"><code>export BRIDGE_API_KEY="sk-..."
+codex</code></pre><button class="copybtn" type="button" data-copy="sn-codex-2" data-i18n="copy">Copy</button></div>
+            </li>
+            <li>
+              <span data-i18n="codex.s3">Or use Codex natively with OpenAI:</span>
+              <div class="codebox"><pre id="sn-codex-3"><code>export OPENAI_API_KEY="***"
+codex</code></pre><button class="copybtn" type="button" data-copy="sn-codex-3" data-i18n="copy">Copy</button></div>
+            </li>
+          </ol>
+          <p class="note" data-i18n="codex.note">💡 The bridge also serves Gemini models in OpenAI format — set <code>model = "gemini-2.5-flash"</code> to mix providers.</p>
+        </div></div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SETUP / ENDPOINTS ══════════ -->
+<section id="setup">
+  <div class="wrap">
+    <h2 data-i18n="setup.title">Run the bridge</h2>
+    <div class="setup-grid">
+      <div>
+        <div class="codebox light"><pre id="sn-setup"><code>git clone https://github.com/Aniworld123/ai-api-bridge.git
+cd ai-api-bridge
+cp .env.example .env    # add your keys / thêm key của bạn
+npm start               # → http://localhost:3000</code></pre><button class="copybtn" type="button" data-copy="sn-setup" data-i18n="copy">Copy</button></div>
+        <h3 data-i18n="setup.envTitle">Environment variables</h3>
+        <table class="tbl">
+          <thead><tr><th>Var</th><th data-i18n="setup.use">Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>ANTHROPIC_API_KEY</code></td><td data-i18n="env.anthropic">Serves Claude Code via /v1/messages</td></tr>
+            <tr><td><code>OPENAI_API_KEY</code></td><td data-i18n="env.openai">Serves Codex via /v1/chat/completions</td></tr>
+            <tr><td><code>GEMINI_API_KEY</code></td><td data-i18n="env.gemini">Serves Antigravity CLI (native + OpenAI-compat)</td></tr>
+            <tr><td><code>PORT</code></td><td data-i18n="env.port">Bridge port (default 3000)</td></tr>
+            <tr><td><code>OPENAI_BASE_URL</code></td><td data-i18n="env.oaiBase">Custom OpenAI-compatible endpoint</td></tr>
+            <tr><td><code>GEMINI_BASE_URL</code></td><td data-i18n="env.gemBase">Custom Gemini endpoint</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3 data-i18n="setup.epTitle">Endpoints</h3>
+        <table class="tbl">
+          <thead><tr><th>Route</th><th data-i18n="setup.use">Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>POST /v1/messages</code></td><td data-i18n="ep1">Anthropic Messages API — Claude Code</td></tr>
+            <tr><td><code>POST /v1/chat/completions</code></td><td data-i18n="ep2">OpenAI-compatible chat — Codex &amp; Gemini</td></tr>
+            <tr><td><code>POST /v1beta/models/*:generateContent</code></td><td data-i18n="ep3">Gemini native — Antigravity CLI</td></tr>
+            <tr><td><code>GET /v1/models</code></td><td data-i18n="ep4">List models available through the bridge</td></tr>
+            <tr><td><code>GET /health</code></td><td data-i18n="ep5">Health check</td></tr>
+          </tbody>
+        </table>
+        <p class="note" data-i18n="setup.keyRule">🔑 Key priority: server <code>.env</code> key wins; if none is set, the key sent by the client is passed through.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ TESTER ══════════ -->
+<section id="tester" class="alt">
+  <div class="wrap">
+    <h2 data-i18n="tester.title">Test your API</h2>
+    <p class="sub center" data-i18n="tester.sub">Send a real request without leaving the browser.</p>
+    <div class="tester-grid">
+      <form id="testerForm" class="card form" autocomplete="off">
+        <div class="field">
+          <label for="tProvider" data-i18n="tester.provider">Provider</label>
+          <select id="tProvider">
+            <option value="anthropic">Anthropic (Claude)</option>
+            <option value="openai">OpenAI (Codex)</option>
+            <option value="gemini">Google Gemini (Antigravity)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label data-i18n="tester.mode">Mode</label>
+          <div class="radios">
+            <label><input type="radio" name="tMode" value="bridge" checked> <span data-i18n="tester.modeBridge">Via bridge</span></label>
+            <label><input type="radio" name="tMode" value="direct"> <span data-i18n="tester.modeDirect">Direct (browser)</span></label>
+          </div>
+        </div>
+        <div class="field" id="bridgeUrlField">
+          <label for="tBridgeUrl" data-i18n="tester.bridgeUrl">Bridge URL</label>
+          <input id="tBridgeUrl" type="text" placeholder="http://localhost:3000">
+        </div>
+        <div class="field">
+          <label for="tKey" data-i18n="tester.key">API key</label>
+          <input id="tKey" type="password" placeholder="sk-... / AIza...">
+          <small class="hint" data-i18n="tester.keyHint">Leave empty if the bridge already has the key in .env.</small>
+        </div>
+        <div class="field">
+          <label for="tModel" data-i18n="tester.model">Model</label>
+          <input id="tModel" type="text" list="modelList" value="claude-sonnet-4-5">
+          <datalist id="modelList">
+            <option value="claude-sonnet-4-5">
+            <option value="claude-opus-4-1">
+            <option value="claude-haiku-4-5">
+            <option value="gpt-4.1">
+            <option value="gpt-4o">
+            <option value="gpt-5-codex">
+            <option value="gemini-2.5-pro">
+            <option value="gemini-2.5-flash">
+          </datalist>
+        </div>
+        <div class="field">
+          <label for="tSystem" data-i18n="tester.system">System prompt <span class="opt" data-i18n="tester.optional">(optional)</span></label>
+          <input id="tSystem" type="text" placeholder="You are a helpful assistant.">
+        </div>
+        <div class="field">
+          <label for="tPrompt" data-i18n="tester.prompt">Prompt</label>
+          <textarea id="tPrompt" rows="4">Say hello in one sentence, in English and Vietnamese.</textarea>
+        </div>
+        <button class="btn run" type="submit" id="tRun" data-i18n="tester.run">Send request</button>
+        <p class="hint" data-i18n="tester.noteOpenai">ℹ️ OpenAI blocks direct browser calls (CORS) — use “Via bridge” for OpenAI.</p>
+      </form>
+      <div class="card result-card">
+        <div class="result-head">
+          <strong data-i18n="tester.result">Result</strong>
+          <span id="tStatus" class="chip"></span>
+        </div>
+        <pre id="tAnswer" class="answer" data-i18n="tester.empty">The model's answer will appear here.</pre>
+        <details id="tRawWrap" hidden>
+          <summary data-i18n="tester.raw">Raw JSON</summary>
+          <pre id="tRaw" class="raw"></pre>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CONFIG GENERATOR ══════════ -->
+<section id="generator">
+  <div class="wrap">
+    <h2 data-i18n="gen.title">Config generator</h2>
+    <p class="sub center" data-i18n="gen.sub">Fill in your bridge URL — get ready-to-paste configs for all three tools.</p>
+    <div class="card gen-card">
+      <div class="gen-inputs">
+        <div class="field">
+          <label for="gBase" data-i18n="gen.base">Bridge base URL</label>
+          <input id="gBase" type="text" value="http://localhost:3000">
+        </div>
+        <div class="field">
+          <label for="gCodexModel" data-i18n="gen.codexModel">Codex model</label>
+          <input id="gCodexModel" type="text" value="gpt-5-codex">
+        </div>
+      </div>
+      <div class="gtabs" role="tablist">
+        <button class="gtab on" type="button" data-tab="genEnv">.env</button>
+        <button class="gtab" type="button" data-tab="genClaude">Claude Code</button>
+        <button class="gtab" type="button" data-tab="genAg">Antigravity</button>
+        <button class="gtab" type="button" data-tab="genCodex">Codex</button>
+      </div>
+      <div class="codebox light gen-box">
+        <pre id="genEnv" class="gpane"></pre>
+        <pre id="genClaude" class="gpane" hidden></pre>
+        <pre id="genAg" class="gpane" hidden></pre>
+        <pre id="genCodex" class="gpane" hidden></pre>
+        <button class="copybtn" type="button" data-copy-active="1" data-i18n="copy">Copy</button>
+      </div>
+      <div class="gen-actions">
+        <button class="btn" type="button" id="gDownload" data-i18n="gen.download">⬇ Download setup file</button>
+        <span class="hint" data-i18n="gen.note">One file with every snippet — keep it private!</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <div class="wrap foot">
+    <p>🌉 <b>AI API Bridge</b> — MIT License · <span data-i18n="footer.made">Built for Claude Code, Antigravity &amp; Codex users.</span></p>
+    <p class="hint" data-i18n="footer.privacy">API keys never leave your machine. Không bao giờ gửi key của bạn đi đâu cả.</p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "ai-api-bridge",
+  "version": "1.0.0",
+  "description": "Zero-dependency AI API bridge connecting Claude Code, Google Antigravity and OpenAI Codex — bilingual EN/VI web UI, orange & white theme.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "ai",
+    "claude-code",
+    "antigravity",
+    "codex",
+    "gemini",
+    "openai",
+    "anthropic",
+    "proxy",
+    "bridge",
+    "api"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}
